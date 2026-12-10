@@ -1552,6 +1552,12 @@ body.compact-chrome .hero-header {
   justify-content: center;
 }
 
+#hotels-cockpit-view .cockpit-svg-fit svg {
+  width: 100%;
+  height: clamp(106px, calc(100dvh - 578px), 168px);
+  display: block;
+}
+
 .cockpit-svg-fit svg {
   width: 100%;
   height: clamp(118px, calc(100dvh - 538px), 192px);
@@ -1559,15 +1565,16 @@ body.compact-chrome .hero-header {
 }
 
 @media (min-width: 960px) {
+  #hotels-cockpit-view .cockpit-svg-fit svg,
   .cockpit-svg-fit svg {
     width: 100%;
-    height: clamp(200px, calc(100dvh - 302px), 430px);
+    height: clamp(200px, calc(100dvh - 304px), 426px);
   }
 }
 
 .cockpit-gmap-fit {
   width: 100%;
-  height: clamp(140px, calc(100dvh - 465px), 215px);
+  height: clamp(125px, calc(100dvh - 505px), 192px);
 }
 
 @media (min-width: 960px) {
@@ -1652,7 +1659,134 @@ body.compact-chrome .hero-header {
   }
 }
 
-/* 2. Keypad Pane: Zone Filter + 5x4 Zero-Scroll Instant Keypad */
+/* 2. Keypad Pane: Station + Distance Radius Search Bar + Zone Filter + 5x4 Paginated Keypad */
+.keypad-radius-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 4px;
+  padding: 3px 5px;
+  background: linear-gradient(90deg, #eff6ff 0%, #f0fdfa 100%);
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+}
+
+@media (min-width: 960px) {
+  .keypad-radius-bar {
+    padding: 4px 7px;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+}
+
+.kstation-select {
+  padding: 2px 4px;
+  border-radius: 6px;
+  border: 1px solid #93c5fd;
+  background: #ffffff;
+  color: #1e3a8a;
+  font-size: 10.6px;
+  font-weight: 800;
+  font-family: inherit;
+  min-width: 0;
+  max-width: 122px;
+  cursor: pointer;
+}
+
+@media (min-width: 960px) {
+  .kstation-select {
+    font-size: 11.2px;
+    max-width: 152px;
+    padding: 3px 6px;
+  }
+}
+
+.kkm-input-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: #ffffff;
+  border: 1px solid #93c5fd;
+  border-radius: 6px;
+  padding: 1px 4px;
+  flex-shrink: 0;
+}
+
+.kkm-le,
+.kkm-unit {
+  font-size: 10px;
+  font-weight: 800;
+  color: #1e40af;
+}
+
+.kkm-input {
+  width: 38px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #0f172a;
+  font-size: 11.2px;
+  font-weight: 800;
+  font-family: inherit;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 0;
+  -moz-appearance: textfield;
+}
+
+.kkm-input::-webkit-outer-spin-button,
+.kkm-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+@media (min-width: 960px) {
+  .kkm-input {
+    width: 44px;
+    font-size: 11.8px;
+  }
+}
+
+.kkm-presets {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.kkm-chip {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 9.8px;
+  font-weight: 800;
+  padding: 2px 4.5px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: inherit;
+  line-height: 1.1;
+  transition: all 0.12s ease;
+}
+
+@media (min-width: 960px) {
+  .kkm-chip {
+    font-size: 10.4px;
+    padding: 2.5px 6px;
+  }
+}
+
+.kkm-chip:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.kkm-chip.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
 .keypad-filter-bar {
   display: flex;
   align-items: center;
@@ -1673,9 +1807,9 @@ body.compact-chrome .hero-header {
   border: 1px solid var(--border-light);
   background: var(--bg-page);
   color: var(--text-secondary);
-  font-size: 10.2px;
+  font-size: 10.1px;
   font-weight: 700;
-  padding: 2px 5.5px;
+  padding: 2px 5px;
   border-radius: 999px;
   cursor: pointer;
   font-family: inherit;
@@ -1685,8 +1819,8 @@ body.compact-chrome .hero-header {
 
 @media (min-width: 960px) {
   .kzone-btn {
-    font-size: 10.8px;
-    padding: 3px 7px;
+    font-size: 10.7px;
+    padding: 3px 6.5px;
   }
 }
 
@@ -1702,7 +1836,7 @@ body.compact-chrome .hero-header {
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 10.5px;
+  font-size: 10.3px;
   font-weight: 700;
   font-family: inherit;
   flex-shrink: 0;
@@ -1750,6 +1884,21 @@ body.compact-chrome .hero-header {
   background: var(--bg-accent-soft);
 }
 
+.hk-tile.hk-dynamic {
+  border-color: #99f6e4;
+  background: #f0fdfa;
+}
+
+.hk-tile.hk-pager-tile {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1e40af;
+}
+
+.hk-tile.hk-pager-tile:hover {
+  background: #dbeafe;
+}
+
 .hk-tile.dimmed {
   opacity: 0.34;
 }
@@ -1761,6 +1910,22 @@ body.compact-chrome .hero-header {
   opacity: 1;
   box-shadow: 0 2px 8px rgba(29, 78, 216, 0.28);
   transform: translateY(-1px);
+}
+
+.hk-empty-box {
+  grid-column: 1 / -1;
+  background: #fffbeb;
+  border: 1px dashed #f59e0b;
+  border-radius: 8px;
+  padding: 8px 10px;
+  text-align: center;
+  font-size: 11.2px;
+  font-weight: 700;
+  color: #92400e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .hk-top {
@@ -1814,6 +1979,80 @@ body.compact-chrome .hero-header {
 
 .hk-tile.active .hk-sub {
   color: #dbeafe;
+}
+
+/* Full List View Radius Search Panel & Radar Animation */
+.list-radius-panel {
+  background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+  border: 1px solid #93c5fd;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.list-radius-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.list-station-select {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #60a5fa;
+  background: #ffffff;
+  color: #1e3a8a;
+  font-size: 13px;
+  font-weight: 800;
+  font-family: inherit;
+}
+
+.list-km-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #ffffff;
+  border: 1px solid #60a5fa;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.list-km-input {
+  width: 56px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 13.5px;
+  font-weight: 800;
+  font-family: inherit;
+  text-align: center;
+  color: var(--brand);
+}
+
+.list-km-slider {
+  width: 130px;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+@keyframes radarBreath {
+  0%, 100% {
+    stroke-opacity: 0.85;
+    fill-opacity: 0.10;
+  }
+  50% {
+    stroke-opacity: 1;
+    fill-opacity: 0.16;
+  }
+}
+
+.radar-range-circle {
+  animation: radarBreath 2.6s ease-in-out infinite;
 }
 
 /* 3. Detail Pane: Active Hotel Focused Card */

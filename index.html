@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2027 大阪・名古屋 阿翰+好姐妹乖乖聽話之旅｜行程・住宿地圖・比價手冊</title>
-  <meta name="description" content="2027 大阪・名古屋 阿翰+好姐妹乖乖聽話之旅（1/16–1/25 共10天9夜）：含1/24白川鄉合掌村冬季點燈、名古屋海洋博物館、科學博物館、19間住宿一屏免捲動大地圖與比價攻略。" />
+  <meta name="description" content="2027 大阪・名古屋 阿翰+好姐妹乖乖聽話之旅（1/16–1/25 共10天9夜）：含1/24白川鄉合掌村冬季點燈、海洋博物館、科學博物館、自訂車站距離搜房一屏免捲動大地圖與比價攻略。" />
   <meta name="theme-color" content="#1d4ed8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="乖乖聽話之旅" />
@@ -45,7 +45,7 @@
         🗓️ 每日行程＆動向
       </button>
       <button id="dnav-hotels" class="desktop-nav-btn" onclick="switchTab('hotels')">
-        🏨 19間選房＆大地圖 (一屏秒切)
+        🏨 車站距離搜房＆大地圖 (一屏秒切)
       </button>
       <button id="dnav-metro" class="desktop-nav-btn" onclick="switchTab('metro')">
         🚇 景點地鐵時間模擬
@@ -68,7 +68,7 @@
           </div>
           <div style="display: flex; flex-wrap: wrap; gap: 8px;">
             <button type="button" class="btn-primary" onclick="switchTab('hotels')">
-              ⚡ 進入 19 間住宿一屏秒切＋大地圖
+              ⚡ 進入車站距離搜房＋一屏大地圖
             </button>
             <button id="btn-toggle-all-days" type="button" class="btn-outline" onclick="toggleAllDays()">
               展開全部 10 天總覽
@@ -84,12 +84,12 @@
         </div>
       </section>
 
-      <!-- ==================== PANEL 2: ZERO-SCROLL 19-HOTEL + LIVE BIG MAP COCKPIT ==================== -->
+      <!-- ==================== PANEL 2: ZERO-SCROLL STATION RADIUS HOTEL SEARCH + LIVE BIG MAP COCKPIT ==================== -->
       <section id="panel-hotels" class="tab-panel">
         <!-- Compact Top Bar: Mode Hint + View Switcher -->
         <div class="cockpit-top-bar">
-          <div class="cockpit-top-hint">
-            ⚡ <strong>免捲動秒切：</strong>點 ①～⑲（或左右滑動卡片／按鍵盤 ← →），大地圖與房價同步更新
+          <div id="cockpit-top-hint" class="cockpit-top-hint">
+            ⚡ <strong>免捲動距離搜房：</strong>選車站＋輸入公里數，大地圖即時畫圈搜出周邊飯店（含 ⭐19精選＋🗺️真實地圖飯店）
           </div>
           <div class="view-switch-group" role="tablist" aria-label="檢視模式切換">
             <button id="vbtn-cockpit" type="button" class="view-switch-btn active" onclick="setHotelsViewMode('cockpit')">
@@ -119,13 +119,13 @@
                   </button>
                 </div>
 
-                <!-- 6-Button Zero-Horizontal-Scroll Daily Itinerary Direction Bar -->
+                <!-- 7-Button Zero-Horizontal-Scroll Daily Itinerary Direction Bar -->
                 <div id="cockpit-dir-bar" class="cockpit-dir-grid" aria-label="每日行程出發方向"></div>
               </div>
 
               <!-- Height-Clamped Map Stage (Never forces page scroll!) -->
               <div class="cockpit-stage-wrap">
-                <!-- Mode 1: Global Nagoya Subway + All 19 Numbered Pins -->
+                <!-- Mode 1: Global Nagoya Subway + Radar Range Circle + Curated & Dynamic Pins -->
                 <div id="cockpit-global-stage" class="cockpit-svg-fit"></div>
 
                 <!-- Mode 2: Street-Level Exit + 2nd Subway + Konbini Animated Diagram -->
@@ -165,25 +165,52 @@
             </div>
           </div>
 
-          <!-- Block 2 (Mobile Middle / Desktop Top-Left): 5x4 Zero-Scroll 20-Hotel Instant Keypad -->
+          <!-- Block 2 (Mobile Middle / Desktop Top-Left): Station + Km Radius Bar + 5x4 Zero-Scroll Paginated Keypad -->
           <div id="cockpit-keypad-pane" class="cockpit-surface cockpit-keypad-pane">
+            <!-- NEW: Option 1 + Plan A Station Center & Km Distance Input Bar -->
+            <div class="keypad-radius-bar">
+              <select id="cockpit-station-select" class="kstation-select" aria-label="選擇搜尋基準車站" onchange="setSearchStation(this.value)"></select>
+              <div class="kkm-input-group" title="輸入距離基準車站幾公里內的住宿（0.1～10 km）">
+                <span class="kkm-le">≤</span>
+                <input
+                  id="cockpit-km-input"
+                  class="kkm-input"
+                  type="number"
+                  min="0.1"
+                  max="10"
+                  step="0.1"
+                  value="3.0"
+                  inputmode="decimal"
+                  aria-label="距離車站公里數"
+                  oninput="onKmInputLive(this.value)"
+                  onchange="onKmInputCommit(this.value)"
+                />
+                <span class="kkm-unit">km</span>
+              </div>
+              <div class="kkm-presets" role="group" aria-label="快速公里數切換">
+                <button type="button" class="kkm-chip" data-km="0.4" onclick="setQuickRadiusKm(0.4)" title="步行約5分鐘圈內">0.4k</button>
+                <button type="button" class="kkm-chip" data-km="0.8" onclick="setQuickRadiusKm(0.8)" title="步行約10分鐘圈內">0.8k</button>
+                <button type="button" class="kkm-chip" data-km="1.5" onclick="setQuickRadiusKm(1.5)" title="1.5公里範圍">1.5k</button>
+                <button type="button" class="kkm-chip active" data-km="3" onclick="setQuickRadiusKm(3.0)" title="3.0公里全區範圍">3k</button>
+              </div>
+            </div>
+
             <div class="keypad-filter-bar">
-              <div class="kzone-pills" role="group" aria-label="車站區域篩選">
+              <div class="kzone-pills" role="group" aria-label="住宿來源與類型篩選">
                 <button id="kzone-nagoya" type="button" class="kzone-btn active" onclick="setHotelFilter('nagoya')">全部</button>
-                <button id="kzone-taiko_core" type="button" class="kzone-btn" onclick="setHotelFilter('taiko_core')">太閤①-⑦</button>
-                <button id="kzone-sakura" type="button" class="kzone-btn" onclick="setHotelFilter('sakura')">櫻通⑧-⑫</button>
-                <button id="kzone-sakae" type="button" class="kzone-btn" onclick="setHotelFilter('sakae')">榮/伏見</button>
-                <button id="kzone-apartment" type="button" class="kzone-btn" onclick="setHotelFilter('apartment')">公寓包棟</button>
-                <button id="kzone-osaka" type="button" class="kzone-btn" onclick="setHotelFilter('osaka')">大阪</button>
+                <button id="kzone-curated" type="button" class="kzone-btn" onclick="setHotelFilter('curated')">⭐19精選</button>
+                <button id="kzone-dynamic" type="button" class="kzone-btn" onclick="setHotelFilter('dynamic')">🗺️新搜出</button>
+                <button id="kzone-apartment" type="button" class="kzone-btn" onclick="setHotelFilter('apartment')">🏡公寓</button>
+                <button id="kzone-osaka" type="button" class="kzone-btn" onclick="setHotelFilter('osaka')">✅大阪</button>
               </div>
               <select id="cockpit-sort-select" class="ksort-select" aria-label="排序方式" onchange="setHotelSort(this.value)">
-                <option value="rec">推薦</option>
-                <option value="price">價格↑</option>
-                <option value="walk">距離↑</option>
+                <option value="rec">⭐精選↑</option>
+                <option value="dist">📏距離↑</option>
+                <option value="price">💰價格↑</option>
               </select>
             </div>
 
-            <div id="cockpit-keypad-grid" class="hotel-keypad-grid" aria-label="19間推薦住宿快速切換鍵盤"></div>
+            <div id="cockpit-keypad-grid" class="hotel-keypad-grid" aria-label="範圍內住宿快速切換鍵盤"></div>
           </div>
 
           <!-- Block 3 (Mobile Bottom / Desktop Bottom-Left): Focused Swipeable Active Hotel Card -->
@@ -197,39 +224,97 @@
           <div class="card" style="margin-bottom: 14px;">
             <div class="section-header" style="margin-bottom: 8px;">
               <div>
-                <h2 class="section-title">🧭 四大地鐵站區域優缺點總整理 ＆ 19 間完整圖文清單</h2>
-                <p class="section-desc">點選任一住宿卡片可直接切回「⚡ 一屏秒切大地圖」定位查看！</p>
+                <h2 class="section-title">🧭 車站周邊距離搜尋器 ＆ 完整住宿比價清單</h2>
+                <p class="section-desc">突破固定 19 間限制！自由指定基準車站與公里數，即時搜出真實地圖飯店並保留 ⭐親子精選標記</p>
               </div>
               <button type="button" class="btn-primary" onclick="setHotelsViewMode('cockpit')">
                 ⚡ 返回一屏秒切大地圖
               </button>
             </div>
 
+            <!-- Full List Synchronized Station + Km Radius Panel -->
+            <div class="list-radius-panel">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+                <div style="font-size: 13.5px; font-weight: 800; color: #1e3a8a;">
+                  📡 設定搜尋圓心車站與距離半徑（與一屏大地圖雷達圈即時連動）：
+                </div>
+                <div id="list-overpass-status" class="chip chip-brand" style="font-size: 11.5px;">載入地圖資料中...</div>
+              </div>
+
+              <div class="list-radius-controls">
+                <label for="list-station-select" style="font-size: 12.5px; font-weight: 800; color: #334155;">基準車站：</label>
+                <select id="list-station-select" class="list-station-select" onchange="setSearchStation(this.value)"></select>
+
+                <div class="list-km-box">
+                  <span>距離 ≤</span>
+                  <input
+                    id="list-km-input"
+                    class="list-km-input"
+                    type="number"
+                    min="0.1"
+                    max="10"
+                    step="0.1"
+                    value="3.0"
+                    oninput="onKmInputLive(this.value)"
+                    onchange="onKmInputCommit(this.value)"
+                  />
+                  <span>km</span>
+                  <input
+                    id="list-km-slider"
+                    class="list-km-slider"
+                    type="range"
+                    min="0.2"
+                    max="5.0"
+                    step="0.1"
+                    value="3.0"
+                    aria-label="滑動調整搜尋公里數"
+                    oninput="onKmInputLive(this.value)"
+                    onchange="onKmInputCommit(this.value)"
+                  />
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+                  <button type="button" class="kkm-chip" data-km="0.4" onclick="setQuickRadiusKm(0.4)">0.4 km (走5分)</button>
+                  <button type="button" class="kkm-chip" data-km="0.8" onclick="setQuickRadiusKm(0.8)">0.8 km (走10分)</button>
+                  <button type="button" class="kkm-chip" data-km="1.5" onclick="setQuickRadiusKm(1.5)">1.5 km</button>
+                  <button type="button" class="kkm-chip active" data-km="3" onclick="setQuickRadiusKm(3.0)">3.0 km</button>
+                  <button type="button" class="kkm-chip" data-km="5" onclick="setQuickRadiusKm(5.0)">5.0 km</button>
+                  <button type="button" class="btn-mini-nav" onclick="forceRefreshOverpass()">🔄 即時重搜OSM地圖</button>
+                </div>
+              </div>
+
+              <div style="margin-top: 8px; font-size: 12px; color: #334155; line-height: 1.45;">
+                💡 <strong>原 19 間親子精選距離基準參考：</strong>距「各自最近地鐵/JR出口」為 <strong>0.08～0.55 km</strong>（步行 1–7 分）；若以「JR 名古屋站」為單一圓心則分佈於 <strong>0.25～2.50 km</strong> 內。調整上方車站與公里數即可動態發掘更多周邊飯店！
+              </div>
+            </div>
+
             <div class="zone-decision-grid" style="margin-bottom: 14px;">
-              <div class="zone-decision-card" onclick="setHotelFilter('taiko_core')">
-                <div class="zone-dec-title">🏆 首推最省力：JR名古屋站【太閤通口】<span class="zone-nums">①～⑥ (及⑦龜島)</span></div>
+              <div class="zone-decision-card" onclick="applyZoneShortcut('meieki', 0.6, 'nagoya')">
+                <div class="zone-dec-title">🏆 首推最省力：JR名古屋站【0.6 km 圈內】<span class="zone-nums">①～⑥ ＋ 站前飯店群</span></div>
                 <p class="zone-dec-desc"><strong>優勢：</strong>D4 新幹線下車 3–5 分放行李、<strong>D5 玩雪＆D9 合掌村點燈（22:00 夜歸）巴士就在樓下秒回房</strong>、D10 搭機場特急免換車！</p>
               </div>
-              <div class="zone-decision-card" onclick="setHotelFilter('apartment')">
-                <div class="zone-dec-title">🏡 大空間附廚洗：櫻通線【太閤通站】<span class="zone-nums">⑰GRAND BASE・⑱獨棟</span></div>
+              <div class="zone-decision-card" onclick="applyZoneShortcut('taikodori', 0.5, 'nagoya')">
+                <div class="zone-dec-title">🏡 大空間附廚洗：櫻通線【太閤通站 0.5 km】<span class="zone-nums">⑰GRAND BASE・⑱獨棟</span></div>
                 <p class="zone-dec-desc"><strong>優勢：</strong>離 JR 太閤通口走路僅 7–8 分（<strong>D9 點燈夜歸免擠地鐵</strong>）！門口搭櫻通線免換車直達國際中心(吐司)＆久屋大通。</p>
               </div>
-              <div class="zone-decision-card" onclick="setHotelFilter('sakura')">
-                <div class="zone-dec-title">🚇 地下街避風＋近吐司：【櫻通口・國際中心】<span class="zone-nums">⑧～⑫</span></div>
+              <div class="zone-decision-card" onclick="applyZoneShortcut('kokusai', 0.6, 'nagoya')">
+                <div class="zone-dec-title">🚇 地下街避風＋近吐司：【櫻通口・國際中心 0.6 km】<span class="zone-nums">⑧～⑫ ＋ 周邊新館</span></div>
                 <p class="zone-dec-desc"><strong>優勢：</strong>全程走 Unimall 地下街不怕冷風，<strong>D7 早餐散步 3–5 分吃 KAKO 花車本店</strong>，近吉卜力巴士站！</p>
               </div>
-              <div class="zone-decision-card" onclick="setHotelFilter('sakae')">
-                <div class="zone-dec-title">🛍️ 樓下超商＋逛街王：【榮・久屋大通・伏見】<span class="zone-nums">⑬～⑯</span></div>
-                <p class="zone-dec-desc"><strong>優勢：</strong>⑬⑭ 1F就是超商，去<strong>名古屋城、D7 海洋博物館、吉卜力轉乘全免換線</strong>；⑮⑯走路 6–9 分直達 <strong>D8 科學博物館</strong>！</p>
+              <div class="zone-decision-card" onclick="applyZoneShortcut('sakae', 0.8, 'nagoya')">
+                <div class="zone-dec-title">🛍️ 樓下超商＋逛街王：【榮・伏見 0.8 km】<span class="zone-nums">⑬～⑯ ＋ 榮商圈飯店</span></div>
+                <p class="zone-dec-desc"><strong>優勢：</strong>⑬⑭ 1F就是超商，去<strong>名古屋城、D7 海洋博物館、吉卜力轉乘全免換線</strong>；伏見區走路直達 <strong>D8 科學博物館</strong>！</p>
               </div>
             </div>
 
             <div class="filter-row">
-              <button id="hfilter-nagoya" type="button" class="filter-pill active" onclick="setHotelFilter('nagoya')">🔥 名古屋全部 (19間)</button>
-              <button id="hfilter-taiko_core" type="button" class="filter-pill" onclick="setHotelFilter('taiko_core')">🚄 名駅太閤通口 (7間)</button>
-              <button id="hfilter-sakura" type="button" class="filter-pill" onclick="setHotelFilter('sakura')">🚇 櫻通口・國際中心 (5間)</button>
-              <button id="hfilter-sakae" type="button" class="filter-pill" onclick="setHotelFilter('sakae')">🛍️ 伏見・榮・久屋大通 (4間)</button>
-              <button id="hfilter-apartment" type="button" class="filter-pill" onclick="setHotelFilter('apartment')">🏡 公寓 / 獨棟包棟 (3間)</button>
+              <button id="hfilter-nagoya" type="button" class="filter-pill active" onclick="setHotelFilter('nagoya')">🔥 範圍內全部</button>
+              <button id="hfilter-curated" type="button" class="filter-pill" onclick="setHotelFilter('curated')">⭐ 19間親子精選</button>
+              <button id="hfilter-dynamic" type="button" class="filter-pill" onclick="setHotelFilter('dynamic')">🗺️ 新搜出地圖飯店</button>
+              <button id="hfilter-taiko_core" type="button" class="filter-pill" onclick="setHotelFilter('taiko_core')">🚄 名駅太閤通口</button>
+              <button id="hfilter-sakura" type="button" class="filter-pill" onclick="setHotelFilter('sakura')">🚇 櫻通口・國際中心</button>
+              <button id="hfilter-sakae" type="button" class="filter-pill" onclick="setHotelFilter('sakae')">🛍️ 伏見・榮・金山・大須</button>
+              <button id="hfilter-apartment" type="button" class="filter-pill" onclick="setHotelFilter('apartment')">🏡 公寓 / 獨棟包棟</button>
               <button id="hfilter-osaka" type="button" class="filter-pill" onclick="setHotelFilter('osaka')">✅ 大阪已訂：ESLEAD</button>
             </div>
 
@@ -238,9 +323,9 @@
               <div class="sort-control-group">
                 <label for="hotel-sort-select" class="sort-label">排序方式：</label>
                 <select id="hotel-sort-select" class="sort-select" onchange="setHotelSort(this.value)">
-                  <option value="rec">✨ 綜合推薦 CP 值</option>
+                  <option value="rec">⭐ 親子精選優先 ＋ 距離近到遠</option>
+                  <option value="dist">📏 距基準車站：由近到遠</option>
                   <option value="price">💰 預估房價：由低到高</option>
-                  <option value="walk">🚶 最近車站步行：由近到遠</option>
                 </select>
               </div>
             </div>
@@ -257,7 +342,7 @@
           <div class="cockpit-surface" style="display: flex; flex-direction: column; justify-content: space-between; gap: 6px;">
             <div>
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px;">
-                <span style="font-size: 12.2px; font-weight: 800; color: var(--brand);">① 點選起點住宿 ①～⑲：</span>
+                <span style="font-size: 12.2px; font-weight: 800; color: var(--brand);">① 點選起點住宿（①～⑲ 或地圖搜出飯店）：</span>
                 <span id="metro-cur-hotel-tag" style="font-size: 11.8px; font-weight: 800; color: var(--text-primary);"></span>
               </div>
               <div id="metro-quick-num-grid" class="metro-num-strip" style="margin-bottom: 7px;"></div>
@@ -442,7 +527,7 @@
     </button>
     <button id="mnav-hotels" type="button" class="mobile-nav-btn" onclick="switchTab('hotels')">
       <span class="nav-icon">🏨</span>
-      <span>19間選房</span>
+      <span>搜房地圖</span>
     </button>
     <button id="mnav-metro" type="button" class="mobile-nav-btn" onclick="switchTab('metro')">
       <span class="nav-icon">🚇</span>
