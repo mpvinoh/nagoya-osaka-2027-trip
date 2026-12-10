@@ -1554,7 +1554,7 @@ body.compact-chrome .hero-header {
 
 #hotels-cockpit-view .cockpit-svg-fit svg {
   width: 100%;
-  height: clamp(106px, calc(100dvh - 578px), 168px);
+  height: clamp(102px, calc(100dvh - 606px), 146px);
   display: block;
 }
 
@@ -1787,6 +1787,129 @@ body.compact-chrome .hero-header {
   color: #ffffff;
 }
 
+.keypad-kw-bar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 4px;
+}
+
+@media (min-width: 960px) {
+  .keypad-kw-bar {
+    gap: 5px;
+    margin-bottom: 5px;
+  }
+}
+
+.kkw-input-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 1.5px 5px;
+}
+
+.kkw-input-wrap:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+
+.kkw-icon {
+  font-size: 10px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.kkw-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 10.5px;
+  font-weight: 700;
+  font-family: inherit;
+  padding: 1px 0;
+}
+
+@media (min-width: 960px) {
+  .kkw-input {
+    font-size: 11.2px;
+    padding: 2px 0;
+  }
+}
+
+.kkw-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.kkw-clear-btn {
+  border: none;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 9.5px;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 1px 5px;
+  cursor: pointer;
+  line-height: 1.2;
+  flex-shrink: 0;
+  font-family: inherit;
+}
+
+.kkw-clear-btn:hover {
+  background: #cbd5e1;
+  color: #0f172a;
+}
+
+.kext-link-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #93c5fd;
+  background: #eff6ff;
+  color: #1e40af;
+  font-size: 9.8px;
+  font-weight: 800;
+  padding: 2.5px 5px;
+  border-radius: 6px;
+  text-decoration: none;
+  white-space: nowrap;
+  line-height: 1.15;
+  transition: all 0.12s ease;
+}
+
+@media (min-width: 960px) {
+  .kext-link-btn {
+    font-size: 10.5px;
+    padding: 3.5px 6.5px;
+  }
+}
+
+.kext-link-btn:hover {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+.kext-link-btn.kext-booking {
+  border-color: #6ee7b7;
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.kext-link-btn.kext-booking:hover {
+  background: #059669;
+  border-color: #059669;
+  color: #ffffff;
+}
+
 .keypad-filter-bar {
   display: flex;
   align-items: center;
@@ -1917,15 +2040,16 @@ body.compact-chrome .hero-header {
   background: #fffbeb;
   border: 1px dashed #f59e0b;
   border-radius: 8px;
-  padding: 8px 10px;
-  text-align: center;
-  font-size: 11.2px;
+  padding: 6px 8px;
+  text-align: left;
+  font-size: 10.8px;
   font-weight: 700;
   color: #92400e;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 5px;
 }
 
 .hk-top {
@@ -2038,6 +2162,46 @@ body.compact-chrome .hero-header {
   width: 130px;
   accent-color: var(--brand);
   cursor: pointer;
+}
+
+.list-kw-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.list-kw-box {
+  flex: 1;
+  min-width: 240px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #60a5fa;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12.8px;
+  font-weight: 800;
+  color: #1e3a8a;
+}
+
+.list-kw-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+}
+
+.list-kw-input::-webkit-search-cancel-button {
+  display: none;
 }
 
 @keyframes radarBreath {

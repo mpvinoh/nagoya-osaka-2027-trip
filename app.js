@@ -2145,15 +2145,25 @@ let hotelsViewMode = "cockpit"; // "cockpit" (Zero-Scroll Default) | "list" (Ful
 let cockpitMapMode = "global";  // "global" (Default) | "schematic" | "gmap"
 let spotFilter = "all";
 
-// Option 1 + Plan A State: Target Station Center + Distance Radius (km) + Keypad Page + Live Overpass OSM Pool
+// Option 1 + Plan A State: Target Station Center + Distance Radius (km) + Keyword Filter + Keypad Page + Live Overpass OSM Pool
 let searchStationKey = "meieki";
 let searchRadiusKm = 3.0;
+let hotelKeyword = "";
 let keypadPage = 0;
 let overpassFetching = false;
 let overpassLastSource = "builtin"; // "builtin" | "osm"
 let overpassDiscoveredHotels = [];
 const overpassCacheByStation = {};
 let overpassDebounceTimer = null;
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 let checklistState = loadChecklist();
 
@@ -2644,8 +2654,159 @@ const VERIFIED_EXTRA_HOTELS_RAW = [
     priceRange: "約 ¥17,500–¥25,000 / 晚（金山站北口走3分・對面即AEON明日成商場）",
     kidRule: "小學生每床可免費同床 1 名，飯店旁就是 AEON 金山店與超商，生活機能極佳",
     roomPlan: "訂 3 間房，搭名港線免轉車直達名古屋海洋博物館，搭名鐵 4 分到名古屋站"
+  },
+  // --- Newly Added Popular & Newly-Opened Family Apartments / Minpaku (Often Missing in OpenStreetMap!) ---
+  {
+    id: "map-hotel-trs-nagoya",
+    shortLabel: "TRS公寓",
+    name: "HOTEL TRS NAGOYA（2026/11全新開幕・50㎡家庭公寓）",
+    jpName: "HOTEL TRS NAGOYA",
+    lat: 35.1656,
+    lng: 136.8804,
+    nearestExitKm: 0.56,
+    primaryWalkMin: 8,
+    category: "apartment",
+    minPriceYen: 26000,
+    rankBadge: "🆕 2026/11/13全新開幕公寓｜JR名古屋站太閤通口走8分・50㎡大房",
+    priceRange: "約 ¥26,000–¥42,000 / 晚（2026/11全新開幕！太閤通口走8分・同棟2間合計）",
+    roomPlan: "2026/11/13 全新開幕（中村區太閤1-11-10，全館11室）！推薦同棟訂「1間 50㎡ 家庭房（4單人床＋1上下舖）＋ 1間 33㎡ 標準公寓（2單人床＋1上下舖）」，附小廚房・洗衣設備・浴缸・陽台，9人住超寬敞！",
+    kidRule: "公寓式按房型人數上限計費（50㎡房可住6人、33㎡房可住4人），6–10歲小學生免加價輕鬆入住",
+    konbiniRoute: "距 JR 名古屋站太閤通口約 560m（步行 8 分）、距ささしまライブ站 400m，從太閤通口走過來沿途即經過 FamilyMart 與 Lawson 超商！",
+    bestAppTip: "因 2026/11 剛開幕，在「Booking.com／Agoda／Airbnb（管理：COMPASS STAY）」搜『HOTEL TRS NAGOYA』常有新開幕體驗優惠！"
+  },
+  {
+    id: "map-central-nagoya-stays",
+    shortLabel: "Cen太閤",
+    name: "Central Nagoya Stays（太閤通站4分・⑲同品牌公寓）",
+    jpName: "Central Nagoya Stays",
+    lat: 35.1696,
+    lng: 136.8706,
+    nearestExitKm: 0.30,
+    primaryWalkMin: 4,
+    category: "apartment",
+    minPriceYen: 27000,
+    website: "https://centralnagoya.site/ja/near-nagoya-station/",
+    rankBadge: "🏡 ⑲同品牌姊妹公寓｜太閤通站走 4 分（キャッスル若宮・附小廚房洗衣機）",
+    priceRange: "約 ¥27,000–¥39,000 / 晚（太閤通站走4分・訂同棟3間27㎡公寓合計）",
+    roomPlan: "與 ⑲ Central Nagoya Residence 同品牌！位於住宅大樓『キャッスル若宮（若宮町1-28-8）』內，單間 27㎡（2張準雙人床、上限4人、附小廚房洗衣機），4大5小需訂同棟 3 間房（想全團包棟聚會推薦看同品牌 Central Nagoya House！）",
+    kidRule: "無人自助入住公寓，按每間上限 4 人計費；距櫻通線太閤通站僅 300m（走 4 分）、走到 JR 名古屋站約 14 分",
+    konbiniRoute: "從太閤通站出站走往若宮町順路即有「7-Eleven」與「FamilyMart」，周邊還有大型生鮮超市可買早餐食材",
+    bestAppTip: "可先看「Central Nagoya 官網（直訂免OTA手續費）」或透過「Booking.com／Agoda」比對同棟 3 間空房！"
+  },
+  {
+    id: "map-central-nagoya-house",
+    shortLabel: "Cen包棟",
+    name: "Central Nagoya House（144㎡雙衛浴一棟包棟・⑲姊妹館）",
+    jpName: "Central Nagoya House",
+    lat: 35.1679,
+    lng: 136.8586,
+    nearestExitKm: 0.51,
+    primaryWalkMin: 7,
+    category: "apartment",
+    minPriceYen: 43200,
+    website: "https://centralnagoya.site/ja/",
+    rankBadge: "🏠 144㎡雙衛浴古民家包棟｜5房8床＋2套衛浴雙廁所（上限16人！）",
+    priceRange: "約 ¥43,200–¥58,000 / 晚（144㎡整棟包棟・兩家平分超划算！）",
+    roomPlan: "⑲ Central 同品牌隱藏版包棟王牌（中村本町1-38）！144㎡ 雙層日式古民家一棟包棟（5間臥室、8張床、上限16人），最大亮點是擁有『2 套完整衛浴＋1F/2F雙廁所』，完美解決 9 人排隊洗澡痛點！",
+    kidRule: "整棟包棟計價（最多可住16人），5 位小學生在 144㎡ 獨棟空間不怕吵到鄰居，附大客廳餐桌、廚房與洗烘衣機",
+    konbiniRoute: "東山線中村公園站出站步行約 7 分鐘（搭地鐵 7 分直達名古屋站），沿途經過 Lawson、7-11 與在地生鮮超市",
+    bestAppTip: "在「Central Nagoya 官網」直訂一棟包棟 ¥43,200 起（比 OTA 省約 10–15% 平台費）！"
+  },
+  {
+    id: "map-chiyokura-shuku",
+    shortLabel: "千代倉寓",
+    name: "千代倉 HOTEL SHUKU 名古屋（太閤通和洋家庭大房）",
+    jpName: "千代倉 HOTEL SHUKU 名古屋",
+    lat: 35.1687,
+    lng: 136.8756,
+    nearestExitKm: 0.25,
+    primaryWalkMin: 3,
+    category: "apartment",
+    minPriceYen: 28000,
+    priceRange: "約 ¥28,000–¥42,000 / 晚（太閤通站走3分・JR太閤通口走7分・和洋家庭房）",
+    roomPlan: "原 GRAND BASE 千代倉升級館（竹橋町10-18）！位置剛好在太閤通站與 JR 名古屋站中間，擁有寬敞和洋榻榻米＋雙床家庭大房（單房可住5–7人），訂 2 間即可輕鬆住 9 人！",
+    kidRule: "家庭式大房對多孩家庭極友善，榻榻米區讓小朋友翻滾不怕掉下床，館內附設洗衣烘衣設備",
+    konbiniRoute: "從太閤通站 1 號口走 3 分鐘（或 JR 太閤通口走 7 分鐘），巷口步行 1 分鐘就是「7-Eleven 名古屋竹橋町店」！",
+    bestAppTip: "在「Google 飯店比價」、「Expedia」或「Booking.com」搜尋『千代倉 HOTEL SHUKU 名古屋』常有連泊特價！"
+  },
+  {
+    id: "map-trive-meiekinishi",
+    shortLabel: "trive西",
+    name: "trive meieki nishi（太閤通站4分・廚房投影機公寓）",
+    jpName: "trive meieki nishi",
+    lat: 35.1643,
+    lng: 136.8712,
+    nearestExitKm: 0.32,
+    primaryWalkMin: 4,
+    category: "apartment",
+    minPriceYen: 25000,
+    website: "https://trive.inc/",
+    priceRange: "約 ¥25,000–¥38,000 / 晚（太閤通站走4分・同棟訂2戶附廚房投影機）",
+    roomPlan: "名古屋知名設計民泊品牌 trive（西米野町1-36-4）！單戶約 31㎡ 附專屬廚房・洗衣機・大螢幕投影機（單戶上限 6 人），4大5小可同棟訂 2 戶（如 102＋104 室）",
+    kidRule: "整戶包租型態（單戶最多6人），住宅區夜晚安靜，走到櫻通線太閤通站僅 4 分鐘（1站抵名古屋站）",
+    konbiniRoute: "太閤通站出站往南走 4 分鐘即達，沿途有全家超商、在地超市與家庭食堂",
+    bestAppTip: "在「Booking.com」、「樂天旅遊」或「trive 官網」搜尋『trive meieki nishi』可查看同棟多戶空房"
+  },
+  {
+    id: "map-trive-kamejima",
+    shortLabel: "trive龜",
+    name: "trive kamejima（龜島站1分・日式庭園古民家包棟）",
+    jpName: "trive kamejima",
+    lat: 35.1779,
+    lng: 136.8758,
+    nearestExitKm: 0.09,
+    primaryWalkMin: 1,
+    category: "apartment",
+    minPriceYen: 34000,
+    website: "https://trive.inc/kamejima",
+    priceRange: "約 ¥34,000–¥49,000 / 晚（龜島站4號口走1分・71–82㎡古民家包棟）",
+    roomPlan: "出東山線龜島站 4 號口僅 1 分鐘（搭地鐵 1 站 2 分鐘到名古屋站，或散步 12 分鐘）！有 I 館＆II 館（3LDK 71–82㎡ 古民家一軒家包棟，可住 8–9 人），附日式庭園與廚房",
+    kidRule: "獨棟古民家一組包棟不怕孩子腳步聲，訂前請確認該棟房型上限（8～9人）",
+    konbiniRoute: "龜島站出口旁步行 1 分鐘即有「FamilyMart」與「7-Eleven」，走 6 分鐘還能逛 AEON 則武新町大商場！",
+    bestAppTip: "可在「Booking.com／Agoda」或「trive 官網」查詢 trive kamejima I / II 空房"
+  },
+  {
+    id: "map-goldstay-sakae",
+    shortLabel: "榮親子寓",
+    name: "GOLD STAY 名古屋 榮（動物園＆水族館主題親子公寓）",
+    jpName: "ゴールドステイ名古屋 栄",
+    lat: 35.1683,
+    lng: 136.9132,
+    nearestExitKm: 0.42,
+    primaryWalkMin: 6,
+    category: "apartment",
+    minPriceYen: 32000,
+    website: "https://www.goldstay.jp/sakae/",
+    priceRange: "約 ¥32,000–¥48,000 / 晚（榮站12/13號口走6分・6～10歲小孩瘋愛主題房！）",
+    roomPlan: "名古屋口碑第一親子公寓飯店（榮分館・栄4-9-22）！與東山動物園＆名古屋港水族館官方合作主題房，全室附小廚房・餐桌・上下舖・大浴缸，訂 2 間（如 6人房＋4人房）住 9 人超夢幻！",
+    kidRule: "專為多孩家庭設計，兒童備品、繪本、腳踏凳一應俱全，下樓逛榮商圈與綠洲21超近",
+    konbiniRoute: "從榮站走過來沿途經過中日大樓與「FamilyMart／7-Eleven（步行1分）」，周邊美食餐廳林立",
+    bestAppTip: "主題房極搶手！建議先看「GOLD STAY 官網」早鳥連泊方案，再比對「樂天旅遊／Google 比價」"
+  },
+  {
+    id: "map-grandbase-osu",
+    shortLabel: "GB大須寓",
+    name: "GRAND BASE 大須（大須商店街＆科學館旁家庭公寓）",
+    jpName: "グランドベース大須",
+    lat: 35.1604,
+    lng: 136.9006,
+    nearestExitKm: 0.35,
+    primaryWalkMin: 5,
+    category: "apartment",
+    minPriceYen: 26000,
+    priceRange: "約 ¥26,000–¥39,000 / 晚（大須觀音站走5分・科學博物館走6分！）",
+    roomPlan: "⑰ GRAND BASE 名古屋駅西的姊妹館（大須3-1-79）！全室寬敞家庭房型附小廚房與客廳沙發區，同棟訂 2 間即可容納 4大5小",
+    kidRule: "平板自助入住，下樓轉角就是大須觀音拱廊商店街（扭蛋、炸雞、鯛魚燒），散步 6 分鐘直達 Day 8 科學博物館！",
+    konbiniRoute: "步行 1–2 分鐘即有「FamilyMart」與「Lawson」，大須商店街內還有大型生鮮超市サノヤ買大草莓超便宜！",
+    bestAppTip: "在「樂天旅遊」、「Booking.com」或「Expedia」搜尋『グランドベース大須』常有家庭連泊優惠"
   }
 ];
+
+function getHotelBookingUrl(h) {
+  if (h && h.links && h.links.booking) return h.links.booking;
+  const q = encodeURIComponent(`${(h && (h.jpName || h.name)) || "名古屋駅"} 名古屋`);
+  return `https://www.booking.com/searchresults.zh-tw.html?ss=${q}&checkin=2027-01-19&checkout=2027-01-25&group_adults=4&group_children=5&age=6&age=7&age=8&age=9&age=10&no_rooms=2`;
+}
 
 function enrichDynamicHotel(raw, idx, sourceType = "verified") {
   const [n1, n2] = getNearestTwoStations(raw.lat, raw.lng);
@@ -2662,7 +2823,7 @@ function enrichDynamicHotel(raw, idx, sourceType = "verified") {
   const shortLabel = (raw.shortLabel || cleanName.replace(/^(Hotel|HOTEL|APA Hotel|東橫INN|Comfort Hotel|名鐵 INN)\s*/i, "").slice(0, 4)).trim() || "地圖房";
   const qEnc = encodeURIComponent(`${jpName} 名古屋`);
   const isApt = raw.category === "apartment";
-  const badgePrefix = sourceType === "osm" ? "🌐 OpenStreetMap 即時搜出" : "🗺️ 地圖搜尋飯店";
+  const badgePrefix = sourceType === "osm" ? "🌐 OpenStreetMap 即時搜出" : (isApt ? "🏡 內建認證家庭公寓" : "🗺️ 地圖搜尋飯店");
 
   return {
     id: raw.id,
@@ -2682,7 +2843,7 @@ function enrichDynamicHotel(raw, idx, sourceType = "verified") {
     rankBadge: raw.rankBadge || `${badgePrefix}｜距${st1.shortName}約 ${fmtKm(d1Km)} km（步行約 ${w1} 分）`,
     name: cleanName,
     jpName,
-    priceRange: raw.priceRange || "🔍 點下方 Google／樂天／Agoda 即時查 2027/1/19–1/25 房價",
+    priceRange: raw.priceRange || "🔍 點下方 Google／Booking／樂天／Agoda 即時查 2027/1/19–1/25 房價",
     primaryStation: `🥇 最近車站：${st1.fullLabel} 步行約 ${w1} 分鐘（約 ${fmtKm(d1Km)} km）`,
     secondaryStation: `🥈 次近車站：${st2.fullLabel} 往${dir2}步行約 ${w2} 分鐘（約 ${fmtKm(d2Km)} km）`,
     stationInfo: `🥇${st1.shortName}走${w1}分(${fmtKm(d1Km)}km) ｜ 🥈${st2.shortName}走${w2}分`,
@@ -2696,10 +2857,11 @@ function enrichDynamicHotel(raw, idx, sourceType = "verified") {
     },
     embedQuery: `${jpName} 名古屋`,
     walkMapUrl: `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(st1.jpStationName)}&destination=${raw.lat},${raw.lng}&travelmode=walking`,
-    bestAppTip: raw.bestAppTip || "先點「Google 飯店比價」看含稅總價與導流隱藏折扣，再交叉比對「樂天旅遊／Agoda／Trip.com」！",
+    bestAppTip: raw.bestAppTip || "先點「Google 飯店比價」看含稅總價與導流隱藏折扣，再交叉比對「Booking.com／樂天旅遊／Agoda」！",
     links: {
       google: `https://www.google.com/travel/hotels?q=${qEnc}&hl=zh-TW`,
       official: raw.website || `https://www.google.com/search?q=${encodeURIComponent(jpName + " 公式")}`,
+      booking: `https://www.booking.com/searchresults.zh-tw.html?ss=${qEnc}&checkin=2027-01-19&checkout=2027-01-25&group_adults=4&group_children=5&age=6&age=7&age=8&age=9&age=10&no_rooms=2`,
       rakuten: `https://search.travel.rakuten.co.jp/ds/vacant/searchVacant?f_query=${encodeURIComponent(jpName)}`,
       agoda: `https://www.agoda.com/zh-tw/search?city=13740&textToSearch=${encodeURIComponent(cleanName)}`,
       trip: `https://tw.trip.com/hotels/list?city=360&keyword=${encodeURIComponent(cleanName)}`
@@ -2758,13 +2920,14 @@ function isHotelWithinSearchRadius(h, stationKey = searchStationKey, radiusKm = 
 
 // Normalize hotel names for deduplicating live Overpass OSM results against Curated 19 & Verified Extra list
 function normalizeHotelNameForDedup(str) {
-  return (str || "")
+  const base = (str || "")
     .toLowerCase()
-    .replace(/[\s　\-・〈〉《》（）()【】\[\]'"]/g, "")
-    .replace(/(hotel|inn|nagoya|ホテル|イン|名古屋|駅前|站前)/g, "");
+    .replace(/[\s　\-・〈〉《》（）()【】\[\]'"／/]/g, "");
+  const stripped = base.replace(/(hotel|inn|nagoya|ホテル|イン|名古屋|駅前|站前)/g, "");
+  return stripped.length >= 2 ? stripped : base;
 }
 
-// Plan A Layer 2: Live OpenStreetMap Overpass API Client-Side Search (with Multi-Endpoint Fallback & Cache)
+// Plan A Layer 2: Live OpenStreetMap Overpass API Client-Side Search (Upgraded 400-item cap + expanded tags + multi-mirror fallback)
 async function fetchOverpassHotels(stationKey = searchStationKey, radiusKm = searchRadiusKm, forceRefresh = false) {
   const st = getStationCenterObj(stationKey);
   const queryCenterLat = st.isAny ? 35.1665 : st.lat;
@@ -2783,16 +2946,17 @@ async function fetchOverpassHotels(stationKey = searchStationKey, radiusKm = sea
   updateOverpassStatusBadges();
 
   const radiusMeters = Math.round(targetQueryKm * 1000);
-  const ql = `[out:json][timeout:9];(nwr["tourism"~"^(hotel|apartment|guest_house)$"](around:${radiusMeters},${queryCenterLat},${queryCenterLng}););out center tags 90;`;
+  const ql = `[out:json][timeout:14];(nwr["tourism"~"^(hotel|apartment|guest_house|hostel|chalet)$"](around:${radiusMeters},${queryCenterLat},${queryCenterLng});nwr["building"="hotel"]["name"](around:${radiusMeters},${queryCenterLat},${queryCenterLng}););out center tags 400;`;
   const endpoints = [
     "https://overpass-api.de/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter"
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter"
   ];
 
   let fetchedElements = null;
   for (let i = 0; i < endpoints.length; i++) {
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), 7500) : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 10500) : null;
     try {
       const resp = await fetch(endpoints[i], {
         method: "POST",
@@ -2853,16 +3017,20 @@ function mergeOverpassElements(elements) {
     const isDup = existingPool.some(ex => {
       if (!ex.lat || !ex.lng) return false;
       const dKm = calcGeoDistKm(lat, lng, ex.lat, ex.lng);
-      if (dKm < 0.055) return true; // Same building (<55m)
-      if (dKm < 0.16 && normNew.length >= 3) {
-        const normEx = normalizeHotelNameForDedup(ex.jpName || ex.name);
-        if (normEx && (normEx.includes(normNew) || normNew.includes(normEx))) return true;
+      // Only treat <10m as unconditional same-parcel node/polygon duplicate (never drop adjacent hotels 15-55m apart!)
+      if (dKm < 0.010) return true;
+      const normEx = normalizeHotelNameForDedup(ex.jpName || ex.name);
+      if (dKm < 0.022 && normEx && normNew && normEx.slice(0, 2) === normNew.slice(0, 2)) return true;
+      if (dKm < 0.16 && normNew.length >= 3 && normEx.length >= 3) {
+        if (normEx.includes(normNew) || normNew.includes(normEx)) return true;
       }
       return false;
     });
     if (isDup) return;
 
-    const isApt = tags.tourism === "apartment" || /apartment|residence|グランドベース|samurai|アパート|民宿|一棟/i.test(rawZhName + rawJpName);
+    const isApt =
+      tags.tourism === "apartment" ||
+      /apartment|residence|stays|house|trive|gold\s*stay|グランドベース|ゴールドステイ|samurai|アパート|民泊|民宿|古民家|一棟/i.test(rawZhName + " " + rawJpName);
     const enriched = enrichDynamicHotel(
       {
         id: osmId,
@@ -4022,18 +4190,28 @@ function buildNagoyaMetroBigSvg(hotelId, spotId, spotClickFnName = "selectMetroS
     `;
   }
 
-  // 2. Dynamic Discovered Hotel Pins (Teal Stars inside Radar Circle, up to 28 closest)
+  // 2. Dynamic Discovered Hotel Pins (Teal/Emerald Stars inside Radar Circle, up to 42 closest & keyword-prioritized)
+  const hasKw = hotelKeyword.trim().length > 0;
   const inRangeDynamic = inRangeNagoya
     .filter(h => !h.isCurated && h.id !== activeHotel.id)
-    .sort((a, b) => getHotelSearchDistKm(a, searchStationKey) - getHotelSearchDistKm(b, searchStationKey))
-    .slice(0, 28);
+    .sort((a, b) => {
+      if (hasKw) {
+        const ma = doesHotelMatchKeyword(a, hotelKeyword) ? 0 : 1;
+        const mb = doesHotelMatchKeyword(b, hotelKeyword) ? 0 : 1;
+        if (ma !== mb) return ma - mb;
+      }
+      return getHotelSearchDistKm(a, searchStationKey) - getHotelSearchDistKm(b, searchStationKey);
+    })
+    .slice(0, 42);
 
   const dynamicPinsSvg = inRangeDynamic.map((h, idx) => {
     const p = getDynamicHotelSvgPin(h, idx, centerPt, radarRadiusPx);
     const dKm = getHotelSearchDistKm(h, searchStationKey);
+    const kwMatch = !hasKw || doesHotelMatchKeyword(h, hotelKeyword);
     const fillCol = h.category === "apartment" ? "#059669" : (h.sourceType === "osm" ? "#0284c7" : "#0d9488");
+    const op = kwMatch ? "1" : "0.24";
     return `
-      <g class="hotel-pin-click" onclick="clickGlobalHotelPin('${h.id}')">
+      <g class="hotel-pin-click" opacity="${op}" onclick="clickGlobalHotelPin('${h.id}')">
         <title>${h.name}｜距${stCenter.shortName} ${fmtKm(dKm)} km（點擊秒切此間）</title>
         <circle cx="${p.x}" cy="${p.y}" r="8.2" fill="${fillCol}" stroke="#ffffff" stroke-width="1.9" />
         <text x="${p.x}" y="${p.y + 3.1}" text-anchor="middle" font-size="8.4" font-weight="800" fill="#ffffff">★</text>
@@ -4041,18 +4219,20 @@ function buildNagoyaMetroBigSvg(hotelId, spotId, spotClickFnName = "selectMetroS
     `;
   }).join("");
 
-  // 3. All 19 Curated Family Hotel Numbered Pins (Bright inside radius, gently dimmed outside radius)
+  // 3. All 19 Curated Family Hotel Numbered Pins (Bright inside radius & matching keyword, gently dimmed otherwise)
   const curatedPinsSvg = Object.entries(HOTEL_PIN_COORDS)
     .filter(([id]) => id !== activeHotel.id)
     .map(([id, p]) => {
       const hObj = HOTELS_DATA.find(x => x.id === id);
       const inRange = isHotelWithinSearchRadius(hObj, searchStationKey, searchRadiusKm);
+      const kwMatch = !hasKw || doesHotelMatchKeyword(hObj, hotelKeyword);
       const dKm = getHotelSearchDistKm(hObj, searchStationKey);
       const isApt = hObj && hObj.category === "apartment";
-      const borderCol = !inRange ? "#94a3b8" : (isApt ? "#059669" : "#1e40af");
-      const fillCol = !inRange ? "#f1f5f9" : (isApt ? "#ecfdf5" : "#ffffff");
-      const txtCol = !inRange ? "#64748b" : (isApt ? "#065f46" : "#1e3a8a");
-      const op = inRange ? "1" : "0.26";
+      const activeVis = inRange && kwMatch;
+      const borderCol = !activeVis ? "#94a3b8" : (isApt ? "#059669" : "#1e40af");
+      const fillCol = !activeVis ? "#f1f5f9" : (isApt ? "#ecfdf5" : "#ffffff");
+      const txtCol = !activeVis ? "#64748b" : (isApt ? "#065f46" : "#1e3a8a");
+      const op = activeVis ? "1" : "0.24";
       return `
         <g class="hotel-pin-click" opacity="${op}" onclick="clickGlobalHotelPin('${id}')">
           <title>${p.short}｜距${stCenter.shortName} ${fmtKm(dKm)} km（點擊秒切此住宿）</title>
@@ -4320,6 +4500,37 @@ function buildNagoyaMetroBigSvg(hotelId, spotId, spotClickFnName = "selectMetroS
 }
 
 // ==================== ZERO-SCROLL COCKPIT & STATION RADIUS SEARCH CONTROLLERS ====================
+function normalizeKeywordText(str) {
+  return String(str || "")
+    .toLowerCase()
+    .replace(/太通閣|太通閱|太閣通|太閣/g, "太閤")
+    .replace(/栄/g, "榮")
+    .replace(/桜/g, "櫻")
+    .replace(/亀/g, "龜")
+    .replace(/駅/g, "站");
+}
+
+function doesHotelMatchKeyword(h, rawKw = hotelKeyword) {
+  const kw = normalizeKeywordText(rawKw).trim();
+  if (!kw) return true;
+  if (!h) return false;
+  const haystack = normalizeKeywordText(
+    [
+      h.name,
+      h.jpName,
+      h.shortLabel,
+      h.rankBadge,
+      h.primaryStation,
+      h.secondaryStation,
+      h.roomPlan,
+      h.kidRule,
+      h.konbiniRoute
+    ].join(" ")
+  );
+  const tokens = kw.split(/\s+/).filter(Boolean);
+  return tokens.every(t => haystack.includes(t));
+}
+
 function doesHotelMatchSubFilter(h, filter) {
   if (filter === "osaka") return h.city === "osaka";
   if (h.city !== "nagoya") return false;
@@ -4335,6 +4546,7 @@ function doesHotelMatchSubFilter(h, filter) {
 
 function sortHotelsArray(arr) {
   const copy = [...arr];
+  const hasKw = hotelKeyword.trim().length > 0;
   if (hotelSort === "dist" || hotelSort === "walk") {
     copy.sort((a, b) => {
       const da = getHotelSearchDistKm(a, searchStationKey);
@@ -4351,8 +4563,14 @@ function sortHotelsArray(arr) {
       return getHotelSearchDistKm(a, searchStationKey) - getHotelSearchDistKm(b, searchStationKey);
     });
   } else {
-    // Default "rec": ⭐19間親子精選 first (by recOrder), then 🗺️地圖搜出飯店 sorted by distance closest first!
+    // When user typed a specific keyword (e.g. "TRS" or "Central"), sort exact name matches first!
+    const kwNorm = normalizeKeywordText(hotelKeyword).trim();
     copy.sort((a, b) => {
+      if (hasKw && kwNorm) {
+        const na = normalizeKeywordText((a.name || "") + " " + (a.jpName || "")).includes(kwNorm) ? 0 : 1;
+        const nb = normalizeKeywordText((b.name || "") + " " + (b.jpName || "")).includes(kwNorm) ? 0 : 1;
+        if (na !== nb) return na - nb;
+      }
       if (a.isCurated !== b.isCurated) return a.isCurated ? -1 : 1;
       if (a.isCurated && b.isCurated) return a.recOrder - b.recOrder;
       return getHotelSearchDistKm(a, searchStationKey) - getHotelSearchDistKm(b, searchStationKey);
@@ -4369,10 +4587,75 @@ function getInRadiusNagoyaHotels() {
 
 function getFilteredHotels() {
   if (hotelFilter === "osaka") {
-    return HOTELS_DATA.filter(h => h.city === "osaka");
+    return HOTELS_DATA.filter(h => h.city === "osaka" && doesHotelMatchKeyword(h, hotelKeyword));
   }
-  const inRad = getInRadiusNagoyaHotels().filter(h => doesHotelMatchSubFilter(h, hotelFilter));
+  const inRad = getInRadiusNagoyaHotels().filter(
+    h => doesHotelMatchSubFilter(h, hotelFilter) && doesHotelMatchKeyword(h, hotelKeyword)
+  );
   return sortHotelsArray(inRad);
+}
+
+function buildExternalMapSearchUrls() {
+  const st = getStationCenterObj(searchStationKey);
+  const kw = hotelKeyword.trim();
+  const zoom = searchRadiusKm <= 0.6 ? 16 : searchRadiusKm <= 1.5 ? 15 : searchRadiusKm <= 3.5 ? 14 : 13;
+  const gmapQuery = kw
+    ? `${kw} 名古屋`
+    : `${st.jpStationName} ホテル アパートメント`;
+  const bookingQuery = kw
+    ? `${kw} 名古屋`
+    : `${st.jpStationName} 名古屋`;
+  return {
+    gmapUrl: `https://www.google.com/maps/search/${encodeURIComponent(gmapQuery)}/@${st.lat},${st.lng},${zoom}z`,
+    bookingUrl: `https://www.booking.com/searchresults.zh-tw.html?ss=${encodeURIComponent(bookingQuery)}&checkin=2027-01-19&checkout=2027-01-25&group_adults=4&group_children=5&age=6&age=7&age=8&age=9&age=10&no_rooms=2`,
+    stShort: st.shortName,
+    kw
+  };
+}
+
+function syncExternalSearchLinksUI(skipActiveKwInput = false) {
+  const { gmapUrl, bookingUrl, stShort, kw } = buildExternalMapSearchUrls();
+  const activeEl = typeof document !== "undefined" ? document.activeElement : null;
+
+  const cKw = document.getElementById("cockpit-kw-input");
+  const lKw = document.getElementById("list-kw-input");
+  if (cKw && (!skipActiveKwInput || activeEl !== cKw)) cKw.value = hotelKeyword;
+  if (lKw && (!skipActiveKwInput || activeEl !== lKw)) lKw.value = hotelKeyword;
+
+  const cClear = document.getElementById("cockpit-kw-clear");
+  const lClear = document.getElementById("list-kw-clear");
+  if (cClear) cClear.style.display = kw ? "inline-block" : "none";
+  if (lClear) lClear.style.display = kw ? "inline-block" : "none";
+
+  const cGmap = document.getElementById("cockpit-ext-gmap-btn");
+  const lGmap = document.getElementById("list-ext-gmap-btn");
+  const cBook = document.getElementById("cockpit-ext-booking-btn");
+  const lBook = document.getElementById("list-ext-booking-btn");
+
+  if (cGmap) {
+    cGmap.href = gmapUrl;
+    cGmap.title = kw
+      ? `在 Google Maps 直接搜尋「${kw} 名古屋」`
+      : `以【${stShort}】為中心，在 Google Maps 開啟周邊全部飯店與剛開幕新館`;
+  }
+  if (lGmap) {
+    lGmap.href = gmapUrl;
+    lGmap.textContent = kw
+      ? `🗺️ 開 Google Maps 搜「${kw.slice(0, 14)}」`
+      : `🗺️ 開 Google Maps 搜【${stShort}】全部飯店/新開幕`;
+  }
+  if (cBook) {
+    cBook.href = bookingUrl;
+    cBook.title = kw
+      ? `帶入 1/19–1/25（4大5小）在 Booking.com 搜尋「${kw}」`
+      : `帶入 1/19–1/25（4大5小）在 Booking.com 搜尋【${stShort}】周邊所有民泊與家庭公寓`;
+  }
+  if (lBook) {
+    lBook.href = bookingUrl;
+    lBook.textContent = kw
+      ? `🅱️ 開 Booking 搜「${kw.slice(0, 14)}」(1/19–25・4大5小)`
+      : `🅱️ 開 Booking 搜【${stShort}】全部民泊公寓 (1/19–25・4大5小)`;
+  }
 }
 
 function populateStationSelects() {
@@ -4418,6 +4701,7 @@ function syncRadiusInputsUI(skipActiveInput = false) {
       btn.classList.toggle("active", Math.abs(targetKm - searchRadiusKm) < 0.03);
     });
   }
+  syncExternalSearchLinksUI(true);
 }
 
 function updateOverpassStatusBadges() {
@@ -4425,6 +4709,8 @@ function updateOverpassStatusBadges() {
   const curCnt = inRad.filter(h => h.isCurated).length;
   const dynCnt = inRad.filter(h => !h.isCurated).length;
   const stCenter = getStationCenterObj(searchStationKey);
+  const kw = hotelKeyword.trim();
+  const kwCnt = kw ? getFilteredHotels().length : inRad.length;
 
   const listBadge = document.getElementById("list-overpass-status");
   if (listBadge) {
@@ -4432,14 +4718,19 @@ function updateOverpassStatusBadges() {
       listBadge.textContent = `🔄 正在向 OpenStreetMap 搜尋【${stCenter.shortName} ≤ ${fmtKm(searchRadiusKm)}km】飯店...`;
     } else {
       const osmExtra = overpassDiscoveredHotels.filter(h => isHotelWithinSearchRadius(h, searchStationKey, searchRadiusKm)).length;
-      listBadge.textContent = `🟢 範圍內共 ${inRad.length} 間（⭐親子精選 ${curCnt} 間 ＋ 🗺️地圖搜尋 ${dynCnt} 間${osmExtra > 0 ? `・含OSM即時 ${osmExtra} 間` : ""}）`;
+      const kwSuffix = kw ? `｜🔍 關鍵字符合 ${kwCnt} 間` : "";
+      listBadge.textContent = `🟢 範圍內共 ${inRad.length} 間（⭐親子精選 ${curCnt} 間 ＋ 🗺️地圖/公寓 ${dynCnt} 間${osmExtra > 0 ? `・含OSM即時 ${osmExtra} 間` : ""}${kwSuffix}）`;
     }
   }
 
   const topHint = document.getElementById("cockpit-top-hint");
   if (topHint) {
-    const syncNote = overpassFetching ? "🔄 OSM搜圖中..." : `搜出 <strong>${inRad.length}</strong> 間（⭐精選${curCnt}＋🗺️地圖${dynCnt}）`;
-    topHint.innerHTML = `📡 <strong>距${stCenter.shortName} ≤ ${fmtKm(searchRadiusKm)} km：</strong>${syncNote}｜點地鐵站名或下方鍵盤秒切`;
+    const syncNote = overpassFetching
+      ? "🔄 OSM搜圖中..."
+      : kw
+      ? `關鍵字「<strong>${escapeHtml(kw)}</strong>」符合 <strong>${kwCnt}</strong> 間`
+      : `搜出 <strong>${inRad.length}</strong> 間（⭐精選${curCnt}＋🗺️地圖/寓${dynCnt}）`;
+    topHint.innerHTML = `📡 <strong>距${stCenter.shortName} ≤ ${fmtKm(searchRadiusKm)} km：</strong>${syncNote}｜點站名或鍵盤秒切`;
   }
 }
 
@@ -4460,6 +4751,49 @@ function ensureValidSelectionAndPage() {
   } else {
     keypadPage = Math.floor(idx / 18);
   }
+}
+
+function onHotelKeywordInput(val) {
+  hotelKeyword = String(val || "");
+  if (hotelFilter === "osaka" && hotelKeyword.trim().length > 0 && !doesHotelMatchKeyword(HOTELS_DATA.find(x => x.city === "osaka"), hotelKeyword)) {
+    hotelFilter = "nagoya";
+  }
+  keypadPage = 0;
+  ensureValidSelectionAndPage();
+  syncExternalSearchLinksUI(true);
+  renderHotelsCockpit(false);
+  renderHotelsList();
+  renderMetroPanel();
+}
+
+function clearHotelKeyword() {
+  hotelKeyword = "";
+  keypadPage = 0;
+  ensureValidSelectionAndPage();
+  syncExternalSearchLinksUI(false);
+  renderHotelsCockpit(false);
+  renderHotelsList();
+  renderMetroPanel();
+}
+
+function expandToShowKeywordMatches() {
+  const matches = getAllHotelsPool()
+    .filter(h => h.city === "nagoya" && doesHotelMatchKeyword(h, hotelKeyword))
+    .sort((a, b) => getHotelSearchDistKm(a, searchStationKey) - getHotelSearchDistKm(b, searchStationKey));
+  if (matches.length === 0) return;
+  hotelFilter = "nagoya";
+  const maxNeeded = Math.max(...matches.map(m => getHotelSearchDistKm(m, searchStationKey)));
+  if (maxNeeded > searchRadiusKm) {
+    searchRadiusKm = Math.min(10.0, Number((maxNeeded + 0.1).toFixed(2)));
+  }
+  selectedHotelId = matches[0].id;
+  metroHotelId = matches[0].id;
+  keypadPage = 0;
+  syncFilterButtonsUI();
+  syncRadiusInputsUI(false);
+  renderHotelsCockpit(true);
+  renderHotelsList();
+  renderMetroPanel();
 }
 
 function setSearchStation(stationKey) {
@@ -4518,8 +4852,10 @@ function applyZoneShortcut(stationKey, km, filter = "nagoya") {
   searchStationKey = stationKey;
   searchRadiusKm = km;
   hotelFilter = filter;
+  hotelKeyword = "";
   syncFilterButtonsUI();
   syncRadiusInputsUI(false);
+  syncExternalSearchLinksUI(false);
   ensureValidSelectionAndPage();
   updateOverpassStatusBadges();
   renderHotelsCockpit(true);
@@ -4544,7 +4880,11 @@ function changeKeypadPage(delta) {
 function clickGlobalHotelPin(hId) {
   const target = findHotelById(hId);
   if (!target) return;
-  // If user clicked a dimmed pin outside current radius on the map, auto-expand radius so it's included cleanly!
+  // If user clicked a dimmed pin outside current radius or keyword filter on the map, auto-include it!
+  if (hotelKeyword.trim() && !doesHotelMatchKeyword(target, hotelKeyword)) {
+    hotelKeyword = "";
+    syncExternalSearchLinksUI(false);
+  }
   if (target.city === "nagoya" && !isHotelWithinSearchRadius(target, searchStationKey, searchRadiusKm)) {
     const neededKm = Number((getHotelSearchDistKm(target, searchStationKey) + 0.05).toFixed(2));
     searchRadiusKm = Math.max(searchRadiusKm, neededKm);
@@ -4563,6 +4903,10 @@ function selectHotelInstant(hId, autoClearFilterIfOutside = true) {
   }
 
   if (autoClearFilterIfOutside) {
+    if (hotelKeyword.trim() && !doesHotelMatchKeyword(target, hotelKeyword)) {
+      hotelKeyword = "";
+      syncExternalSearchLinksUI(false);
+    }
     if (target.city === "osaka" && hotelFilter !== "osaka") {
       hotelFilter = "osaka";
       syncFilterButtonsUI();
@@ -4594,7 +4938,7 @@ function selectHotelInstant(hId, autoClearFilterIfOutside = true) {
 
 function syncFilterButtonsUI() {
   const allFilterIds = ["nagoya", "curated", "dynamic", "taiko_core", "sakura", "sakae", "apartment", "osaka"];
-  const inRad = getInRadiusNagoyaHotels();
+  const inRad = getInRadiusNagoyaHotels().filter(h => doesHotelMatchKeyword(h, hotelKeyword));
   const curCnt = inRad.filter(h => h.isCurated).length;
   const dynCnt = inRad.filter(h => !h.isCurated).length;
   const aptCnt = inRad.filter(h => h.category === "apartment").length;
@@ -4711,9 +5055,11 @@ function getTileMetaForHotel(item, dynIdx = 0) {
   }
   const priceShort = item.minPriceYen > 0 ? `¥${(item.minPriceYen / 10000).toFixed(1)}萬` : `走${item.primaryWalkMin}分`;
   const priceTag = item.minPriceYen > 0 ? `約¥${(item.minPriceYen / 10000).toFixed(1)}萬~/晚` : "🔍 即時查價";
+  const rawLbl = item.shortLabel || item.name.slice(0, 4);
+  const maxLen = /^[a-z0-9]/i.test(rawLbl) ? 6 : 4;
   return {
-    cNum: item.sourceType === "osm" ? "🌐" : "🗺️",
-    label: (item.shortLabel || item.name.slice(0, 4)).slice(0, 4),
+    cNum: item.sourceType === "osm" ? "🌐" : (item.category === "apartment" ? "🏡" : "🗺️"),
+    label: rawLbl.slice(0, maxLen),
     sub: `${fmtKm(distKm)}k·${priceShort}`,
     priceTag,
     dot: item.category === "apartment" ? "#059669" : "#0d9488"
@@ -4726,6 +5072,7 @@ function renderHotelsCockpit(flashCard = false) {
 
   syncFilterButtonsUI();
   updateOverpassStatusBadges();
+  syncExternalSearchLinksUI(true);
 
   const filteredList = getFilteredHotels();
   const h = findHotelById(selectedHotelId) || filteredList[0] || HOTELS_DATA[0];
@@ -4808,13 +5155,38 @@ function renderHotelsCockpit(flashCard = false) {
 
   // 5. Render Zero-Scroll 5x4 Keypad (Strictly <= 20 grid slots so it NEVER pushes page height past 100dvh!)
   if (filteredList.length === 0) {
+    const kwTrim = hotelKeyword.trim();
+    const globalKwMatches = kwTrim
+      ? getAllHotelsPool().filter(x => x.city === "nagoya" && doesHotelMatchKeyword(x, kwTrim))
+      : [];
+    const { gmapUrl, bookingUrl } = buildExternalMapSearchUrls();
     const suggestKm = Math.max(0.8, Number((searchRadiusKm * 2).toFixed(1)));
-    keypadEl.innerHTML = `
-      <div class="hk-empty-box">
-        <span>⚠️ 距【${stCenter.shortName}】${fmtKm(searchRadiusKm)} km 內無符合此篩選的住宿</span>
-        <button type="button" class="btn-mini-nav" onclick="setQuickRadiusKm(${suggestKm})">👉 放寬至 ${suggestKm} km</button>
-      </div>
-    `;
+    if (kwTrim && globalKwMatches.length > 0) {
+      const nearestD = Math.min(...globalKwMatches.map(m => getHotelSearchDistKm(m, searchStationKey)));
+      keypadEl.innerHTML = `
+        <div class="hk-empty-box">
+          <span>🔍 全名古屋有 <strong>${globalKwMatches.length} 間</strong>符合「${escapeHtml(kwTrim)}」（最近 ${fmtKm(nearestD)}km，超出目前篩選）</span>
+          <button type="button" class="btn-mini-nav" onclick="expandToShowKeywordMatches()">👉 一鍵展開顯示</button>
+        </div>
+      `;
+    } else if (kwTrim) {
+      keypadEl.innerHTML = `
+        <div class="hk-empty-box">
+          <span>🔍 內建＆OSM 暫無「${escapeHtml(kwTrim)}」（可能為剛開幕或住宅民泊）</span>
+          <div style="display:flex; gap:4px;">
+            <a class="kext-link-btn" href="${gmapUrl}" target="_blank" rel="noopener noreferrer">🗺️GMap直搜</a>
+            <a class="kext-link-btn kext-booking" href="${bookingUrl}" target="_blank" rel="noopener noreferrer">🅱️Booking直搜</a>
+          </div>
+        </div>
+      `;
+    } else {
+      keypadEl.innerHTML = `
+        <div class="hk-empty-box">
+          <span>⚠️ 距【${stCenter.shortName}】${fmtKm(searchRadiusKm)} km 內無符合此篩選的住宿</span>
+          <button type="button" class="btn-mini-nav" onclick="setQuickRadiusKm(${suggestKm})">👉 放寬至 ${suggestKm} km</button>
+        </div>
+      `;
+    }
   } else if (filteredList.length <= 20) {
     keypadEl.innerHTML = filteredList.map((item, idx) => {
       const km = getTileMetaForHotel(item, idx);
@@ -4857,7 +5229,7 @@ function renderHotelsCockpit(flashCard = false) {
 
   // 6. Render Active Hotel Focused Detail Card
   const kmCur = getTileMetaForHotel(h, 0);
-  const badgeIcon = h.isCurated ? "" : (h.sourceType === "osm" ? "🌐 " : "🗺️ ");
+  const badgeIcon = h.isCurated ? "" : (h.sourceType === "osm" ? "🌐 " : (h.category === "apartment" ? "🏡 " : "🗺️ "));
   const distTag = !isOsaka ? `${fmtKm(activeSearchDistKm)}km` : "✅已訂妥";
   const detailBox = document.getElementById("cockpit-detail-content");
   if (detailBox) {
@@ -4889,17 +5261,17 @@ function renderHotelsCockpit(flashCard = false) {
 
       <div class="cdetail-actions">
         <button type="button" class="cact-btn cact-primary" onclick="openHotelDetailModal('${h.id}')">
-          📖 詳細＆比價
+          📖 詳情比價
         </button>
         ${!isOsaka ? `
           <a class="cact-btn cact-accent" href="${h.links.google}" target="_blank" rel="noopener noreferrer">
-            🔍 Google比價
+            🔍 Google
+          </a>
+          <a class="cact-btn" href="${getHotelBookingUrl(h)}" target="_blank" rel="noopener noreferrer">
+            🅱️ Booking
           </a>
           <a class="cact-btn" href="${h.links.official}" target="_blank" rel="noopener noreferrer">
-            🏨 官網/直訂
-          </a>
-          <a class="cact-btn" href="${h.links.rakuten}" target="_blank" rel="noopener noreferrer">
-            🇯🇵 樂天
+            🏨 官網
           </a>
         ` : ""}
         <a class="cact-btn" href="${h.walkMapUrl}" target="_blank" rel="noopener noreferrer">
@@ -4960,10 +5332,11 @@ function renderHotelDetailModalBody(hotelId) {
       <div>💡 <strong>最划算比價 App 秘訣：</strong>${h.bestAppTip}</div>
     </div>
 
-    <div style="font-size: 12.5px; font-weight: 800; margin: 12px 0 6px;">👇 點選各大比價平台直接查價（2027/01/19–01/25）：</div>
+    <div style="font-size: 12.5px; font-weight: 800; margin: 12px 0 6px;">👇 點選各大比價平台直接查價（2027/01/19–01/25・4大5小）：</div>
     <div class="ota-btn-row" style="padding-top: 4px; border-top: none;">
       ${!isOsaka ? `
         <a class="ota-chip-link best-ota" href="${h.links.google}" target="_blank" rel="noopener noreferrer">🔍 Google 飯店比價</a>
+        <a class="ota-chip-link best-ota" href="${getHotelBookingUrl(h)}" target="_blank" rel="noopener noreferrer">🅱️ Booking.com (已帶入人數)</a>
         <a class="ota-chip-link best-ota" href="${h.links.official}" target="_blank" rel="noopener noreferrer">🏨 官網 / 直訂查詢</a>
         <a class="ota-chip-link" href="${h.links.rakuten}" target="_blank" rel="noopener noreferrer">🇯🇵 樂天旅遊</a>
         <a class="ota-chip-link" href="${h.links.agoda}" target="_blank" rel="noopener noreferrer">Agoda</a>
@@ -4998,25 +5371,59 @@ function renderHotelsList() {
   if (!container) return;
   const list = getFilteredHotels();
   const stCenter = getStationCenterObj(searchStationKey);
+  const kwTrim = hotelKeyword.trim();
   const countLabel = document.getElementById("hotels-count-label");
   if (countLabel) {
     countLabel.textContent = hotelFilter === "osaka"
-      ? `📋 目前顯示大阪已訂妥住宿（1 間）`
-      : `📋 距【${stCenter.shortName} ≤ ${fmtKm(searchRadiusKm)} km】共顯示 ${list.length} 間住宿（點選任一卡片立即切回「⚡ 一屏秒切大地圖」定位！）`;
+      ? `📋 目前顯示大阪已訂妥住宿（${list.length} 間）`
+      : `📋 距【${stCenter.shortName} ≤ ${fmtKm(searchRadiusKm)} km】${kwTrim ? `＋關鍵字「${kwTrim}」` : ""}共顯示 ${list.length} 間住宿（點選任一卡片立即切回「⚡ 一屏秒切大地圖」定位！）`;
   }
 
   if (list.length === 0) {
+    const globalKwMatches = kwTrim
+      ? getAllHotelsPool().filter(x => x.city === "nagoya" && doesHotelMatchKeyword(x, kwTrim))
+      : [];
+    const { gmapUrl, bookingUrl } = buildExternalMapSearchUrls();
     const suggestKm = Math.max(0.8, Number((searchRadiusKm * 2).toFixed(1)));
-    container.innerHTML = `
-      <div class="card" style="text-align: center; padding: 24px;">
-        <div style="font-size: 15px; font-weight: 800; color: #92400e; margin-bottom: 10px;">
-          ⚠️ 距離【${stCenter.fullLabel}】${fmtKm(searchRadiusKm)} km 範圍內暫無符合此分類的住宿
+    if (kwTrim && globalKwMatches.length > 0) {
+      container.innerHTML = `
+        <div class="card" style="text-align: center; padding: 24px;">
+          <div style="font-size: 15px; font-weight: 800; color: #1e3a8a; margin-bottom: 10px;">
+            🔍 全名古屋題庫中有 ${globalKwMatches.length} 間符合「${escapeHtml(kwTrim)}」的住宿（超出目前公里數或子分類篩選）
+          </div>
+          <button type="button" class="btn-primary" onclick="expandToShowKeywordMatches()">
+            👉 一鍵展開範圍並顯示這 ${globalKwMatches.length} 間住宿
+          </button>
         </div>
-        <button type="button" class="btn-primary" onclick="setQuickRadiusKm(${suggestKm})">
-          👉 一鍵放寬搜尋半徑至 ${suggestKm} km
-        </button>
-      </div>
-    `;
+      `;
+    } else if (kwTrim) {
+      container.innerHTML = `
+        <div class="card" style="text-align: center; padding: 24px;">
+          <div style="font-size: 15px; font-weight: 800; color: #92400e; margin-bottom: 10px;">
+            🔍 內建與 OpenStreetMap 圖資暫無「${escapeHtml(kwTrim)}」（可能為剛開幕新館或住宅大樓型民泊）
+          </div>
+          <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+            <a class="btn-primary" style="text-decoration: none;" href="${gmapUrl}" target="_blank" rel="noopener noreferrer">
+              🗺️ 直接在 Google Maps 搜尋「${escapeHtml(kwTrim)}」
+            </a>
+            <a class="btn-outline" style="text-decoration: none;" href="${bookingUrl}" target="_blank" rel="noopener noreferrer">
+              🅱️ 在 Booking.com 搜尋「${escapeHtml(kwTrim)}」(帶入1/19–25・4大5小)
+            </a>
+          </div>
+        </div>
+      `;
+    } else {
+      container.innerHTML = `
+        <div class="card" style="text-align: center; padding: 24px;">
+          <div style="font-size: 15px; font-weight: 800; color: #92400e; margin-bottom: 10px;">
+            ⚠️ 距離【${stCenter.fullLabel}】${fmtKm(searchRadiusKm)} km 範圍內暫無符合此分類的住宿
+          </div>
+          <button type="button" class="btn-primary" onclick="setQuickRadiusKm(${suggestKm})">
+            👉 一鍵放寬搜尋半徑至 ${suggestKm} km
+          </button>
+        </div>
+      `;
+    }
     return;
   }
 
@@ -5062,6 +5469,7 @@ function renderHotelsList() {
           </a>
           ${!isOsaka ? `
             <a class="ota-chip-link best-ota" href="${h.links.google}" target="_blank" rel="noopener noreferrer">🔍 Google比價</a>
+            <a class="ota-chip-link best-ota" href="${getHotelBookingUrl(h)}" target="_blank" rel="noopener noreferrer">🅱️ Booking.com</a>
             <a class="ota-chip-link" href="${h.links.official}" target="_blank" rel="noopener noreferrer">🏨 官網/直訂</a>
             <a class="ota-chip-link" href="${h.links.rakuten}" target="_blank" rel="noopener noreferrer">🇯🇵 樂天旅遊</a>
             <a class="ota-chip-link" href="${h.links.agoda}" target="_blank" rel="noopener noreferrer">Agoda</a>

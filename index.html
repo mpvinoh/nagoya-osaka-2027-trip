@@ -195,6 +195,45 @@
               </div>
             </div>
 
+            <!-- NEW: Instant Keyword Filter + 1-Click Same-Station Google Maps / Booking Minpaku Bridge -->
+            <div class="keypad-kw-bar">
+              <div class="kkw-input-wrap">
+                <span class="kkw-icon" aria-hidden="true">🔍</span>
+                <input
+                  id="cockpit-kw-input"
+                  class="kkw-input"
+                  type="search"
+                  placeholder="搜店名/公寓 (TRS、Central、東橫...)"
+                  aria-label="輸入關鍵字篩選飯店或民泊名稱"
+                  oninput="onHotelKeywordInput(this.value)"
+                />
+                <button
+                  id="cockpit-kw-clear"
+                  type="button"
+                  class="kkw-clear-btn"
+                  style="display: none;"
+                  onclick="clearHotelKeyword()"
+                  title="清除關鍵字"
+                >✕</button>
+              </div>
+              <a
+                id="cockpit-ext-gmap-btn"
+                class="kext-link-btn"
+                href="https://www.google.com/maps/search/%E5%90%8D%E5%8F%A4%E5%B1%8B%E9%A7%85+%E3%83%9B%E3%83%86%E3%83%AB/@35.1709,136.8815,15z"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="以目前基準車站為中心，在 Google Maps 開啟周邊全部飯店與剛開幕新館"
+              >🗺️GMap全搜</a>
+              <a
+                id="cockpit-ext-booking-btn"
+                class="kext-link-btn kext-booking"
+                href="https://www.booking.com/searchresults.zh-tw.html?ss=%E5%90%8D%E5%8F%A4%E5%B1%8B%E9%A7%85&checkin=2027-01-19&checkout=2027-01-25&group_adults=4&group_children=5&age=6&age=7&age=8&age=9&age=10&no_rooms=2"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="帶入 1/19–1/25（4大5小）在 Booking.com 搜尋此站周邊所有民泊與家庭公寓"
+              >🅱️搜民泊</a>
+            </div>
+
             <div class="keypad-filter-bar">
               <div class="kzone-pills" role="group" aria-label="住宿來源與類型篩選">
                 <button id="kzone-nagoya" type="button" class="kzone-btn active" onclick="setHotelFilter('nagoya')">全部</button>
@@ -225,14 +264,14 @@
             <div class="section-header" style="margin-bottom: 8px;">
               <div>
                 <h2 class="section-title">🧭 車站周邊距離搜尋器 ＆ 完整住宿比價清單</h2>
-                <p class="section-desc">突破固定 19 間限制！自由指定基準車站與公里數，即時搜出真實地圖飯店並保留 ⭐親子精選標記</p>
+                <p class="section-desc">突破固定 19 間限制！自由指定基準車站、公里數與關鍵字，即時搜出真實地圖飯店＋新開幕民泊公寓</p>
               </div>
               <button type="button" class="btn-primary" onclick="setHotelsViewMode('cockpit')">
                 ⚡ 返回一屏秒切大地圖
               </button>
             </div>
 
-            <!-- Full List Synchronized Station + Km Radius Panel -->
+            <!-- Full List Synchronized Station + Km Radius + Keyword Panel -->
             <div class="list-radius-panel">
               <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
                 <div style="font-size: 13.5px; font-weight: 800; color: #1e3a8a;">
@@ -283,19 +322,58 @@
                 </div>
               </div>
 
+              <!-- Full List Keyword + External Google Maps & Booking Live Bridge -->
+              <div class="list-kw-controls">
+                <div class="list-kw-box">
+                  <span>🔍 關鍵字搜房：</span>
+                  <input
+                    id="list-kw-input"
+                    class="list-kw-input"
+                    type="search"
+                    placeholder="輸入店名／日文／特色（例如：HOTEL TRS、Central Nagoya、包棟、溫泉...）"
+                    oninput="onHotelKeywordInput(this.value)"
+                  />
+                  <button
+                    id="list-kw-clear"
+                    type="button"
+                    class="kkw-clear-btn"
+                    style="display: none;"
+                    onclick="clearHotelKeyword()"
+                  >✕ 清除</button>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                  <a
+                    id="list-ext-gmap-btn"
+                    class="btn-mini-nav"
+                    style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px;"
+                    href="https://www.google.com/maps/search/%E5%90%8D%E5%8F%A4%E5%B1%8B%E9%A7%85+%E3%83%9B%E3%83%86%E3%83%AB/@35.1709,136.8815,15z"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >🗺️ 開 Google Maps 搜此站全部飯店/新開幕</a>
+                  <a
+                    id="list-ext-booking-btn"
+                    class="btn-mini-nav"
+                    style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px; border-color: #93c5fd; color: #1e40af; background: #eff6ff;"
+                    href="https://www.booking.com/searchresults.zh-tw.html?ss=%E5%90%8D%E5%8F%A4%E5%B1%8B%E9%A7%85&checkin=2027-01-19&checkout=2027-01-25&group_adults=4&group_children=5&age=6&age=7&age=8&age=9&age=10&no_rooms=2"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >🅱️ 開 Booking 搜此站全部民泊公寓 (帶入1/19–25・4大5小)</a>
+                </div>
+              </div>
+
               <div style="margin-top: 8px; font-size: 12px; color: #334155; line-height: 1.45;">
-                💡 <strong>原 19 間親子精選距離基準參考：</strong>距「各自最近地鐵/JR出口」為 <strong>0.08～0.55 km</strong>（步行 1–7 分）；若以「JR 名古屋站」為單一圓心則分佈於 <strong>0.25～2.50 km</strong> 內。調整上方車站與公里數即可動態發掘更多周邊飯店！
+                💡 <strong>原 19 間親子精選距離基準參考：</strong>距「各自最近地鐵/JR出口」為 <strong>0.08～0.55 km</strong>（步行 1–7 分）；已內建補齊 <strong>HOTEL TRS NAGOYA（2026/11全新開幕）</strong>、<strong>Central Nagoya Stays / House</strong>、<strong>trive</strong>、<strong>GOLD STAY</strong> 等熱門家庭公寓，並放寬 OpenStreetMap 即時搜尋至 400 筆上限！
               </div>
             </div>
 
             <div class="zone-decision-grid" style="margin-bottom: 14px;">
-              <div class="zone-decision-card" onclick="applyZoneShortcut('meieki', 0.6, 'nagoya')">
-                <div class="zone-dec-title">🏆 首推最省力：JR名古屋站【0.6 km 圈內】<span class="zone-nums">①～⑥ ＋ 站前飯店群</span></div>
-                <p class="zone-dec-desc"><strong>優勢：</strong>D4 新幹線下車 3–5 分放行李、<strong>D5 玩雪＆D9 合掌村點燈（22:00 夜歸）巴士就在樓下秒回房</strong>、D10 搭機場特急免換車！</p>
+              <div class="zone-decision-card" onclick="applyZoneShortcut('meieki', 0.65, 'nagoya')">
+                <div class="zone-dec-title">🏆 首推最省力：JR名古屋站【0.65 km 圈內】<span class="zone-nums">①～⑥ ＋ TRS公寓・站前群</span></div>
+                <p class="zone-dec-desc"><strong>優勢：</strong>D4 新幹線下車 3–8 分放行李、<strong>D5 玩雪＆D9 合掌村點燈（22:00 夜歸）巴士就在樓下秒回房</strong>、D10 搭機場特急免換車！</p>
               </div>
-              <div class="zone-decision-card" onclick="applyZoneShortcut('taikodori', 0.5, 'nagoya')">
-                <div class="zone-dec-title">🏡 大空間附廚洗：櫻通線【太閤通站 0.5 km】<span class="zone-nums">⑰GRAND BASE・⑱獨棟</span></div>
-                <p class="zone-dec-desc"><strong>優勢：</strong>離 JR 太閤通口走路僅 7–8 分（<strong>D9 點燈夜歸免擠地鐵</strong>）！門口搭櫻通線免換車直達國際中心(吐司)＆久屋大通。</p>
+              <div class="zone-decision-card" onclick="applyZoneShortcut('taikodori', 0.8, 'apartment')">
+                <div class="zone-dec-title">🏡 大空間附廚洗：櫻通線【太閤通站 0.8 km】<span class="zone-nums">⑰GRAND BASE・⑱獨棟・Central・TRS</span></div>
+                <p class="zone-dec-desc"><strong>優勢：</strong>離 JR 太閤通口走路僅 7–10 分（<strong>D9 點燈夜歸免擠地鐵</strong>）！集結 50–100㎡ 家庭大公寓與獨棟民泊。</p>
               </div>
               <div class="zone-decision-card" onclick="applyZoneShortcut('kokusai', 0.6, 'nagoya')">
                 <div class="zone-dec-title">🚇 地下街避風＋近吐司：【櫻通口・國際中心 0.6 km】<span class="zone-nums">⑧～⑫ ＋ 周邊新館</span></div>
